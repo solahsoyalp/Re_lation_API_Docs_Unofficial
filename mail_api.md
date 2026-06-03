@@ -1,3 +1,5 @@
+[← README に戻る](README.md)
+
 # メール (mail)
 
 ## メール送信
@@ -129,4 +131,3 @@ POST https://<subdomain>.relationapp.jp/api/v2/<message_box_id>/mails/draft
 |------------|--------|----|------------------------------|
 | message_id | integer | ○  | メッセージID                    |
 | ticket_id  | integer | ○  | チケットID                      |
-

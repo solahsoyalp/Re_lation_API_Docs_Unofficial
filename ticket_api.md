@@ -1,3 +1,5 @@
+[← README に戻る](README.md)
+
 # チケット (ticket)
 
 ## ステータス (status_cd, status_cds)
@@ -155,11 +157,19 @@ GET https://<subdomain>.relationapp.jp/api/v2/<message_box_id>/tickets/<ticket_i
           "comment": "承認よろしくお願いします。",
           "commented_at": "2020-11-13T00:30:12Z"
         }
-      ]
+      ],
+      "record": {
+        "customer_id": 34,
+        "customer_name": "山田 太郎",
+        "customer_emails": ["yamada@example.com", "yamada2@example.com"],
+        "customer_tels": ["03-1234-5678", "090-1111-2222"]
+      }
     }
   ]
 }
 ```
+
+> 応対メモ（`method_cd` が `record`）のメッセージには `record` フィールドが付与され、応対メモに紐づく顧客情報（顧客ID・顧客名・メールアドレス配列・電話番号配列）が含まれます。顧客情報が紐づかない場合は `null` になります。
 
 ---
 

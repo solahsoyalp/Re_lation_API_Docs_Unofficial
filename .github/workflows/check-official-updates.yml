@@ -1,0 +1,86 @@
+name: Check Official Updates
+
+# 公式開発ガイド (https://developer.ingage.jp/) の更新履歴を定期的に確認し、
+# 当リポジトリで把握している最新日付より新しい更新が出現したら、確認用 Issue を作成します。
+
+on:
+  schedule:
+    # 毎週月曜 00:00 UTC（= 月曜 09:00 JST）
+    - cron: "0 0 * * 1"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Detect new update date
+        id: detect
+        run: |
+          set -euo pipefail
+
+          KNOWN="$(tr -d '[:space:]' < .github/last-known-update.txt)"
+          echo "known=$KNOWN" >> "$GITHUB_OUTPUT"
+
+          # 公式ページから YYYY/MM/DD 形式の日付を抽出し、最大（最新）を取得
+          PAGE="$(curl -fsSL https://developer.ingage.jp/ || true)"
+          LATEST="$(printf '%s' "$PAGE" \
+            | grep -oE '[0-9]{4}/[0-9]{2}/[0-9]{2}' \
+            | sort | tail -n1 || true)"
+          echo "latest=$LATEST" >> "$GITHUB_OUTPUT"
+
+          if [ -z "$LATEST" ]; then
+            echo "公式ページから日付を取得できませんでした。スキップします。"
+            echo "new=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          # 文字列比較で日付の前後を判定（YYYY/MM/DD は辞書順 = 時系列順）
+          if [[ "$LATEST" > "$KNOWN" ]]; then
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "new=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Open issue if a newer update exists
+        if: steps.detect.outputs.new == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          KNOWN: ${{ steps.detect.outputs.known }}
+          LATEST: ${{ steps.detect.outputs.latest }}
+        run: |
+          set -euo pipefail
+          TITLE="[自動検知] 公式 API ドキュメントに新しい更新があります ($LATEST)"
+
+          # 同じ最新日付の Open Issue が既にあれば重複作成しない
+          EXISTING="$(gh issue list --state open --search "$LATEST in:title" --json number --jq 'length')"
+          if [ "$EXISTING" != "0" ]; then
+            echo "既存の Issue があるためスキップします。"
+            exit 0
+          fi
+
+          BODY="$(printf '%s\n' \
+            "公式開発ガイドの更新履歴に、当リポジトリで把握している日付より新しい更新が検知されました。" \
+            "" \
+            "- 当リポジトリの最終確認日: \`$KNOWN\`" \
+            "- 公式ページで検知した最新日付: \`$LATEST\`" \
+            "- 公式開発ガイド: https://developer.ingage.jp/" \
+            "" \
+            "## 対応手順" \
+            "1. 公式ページの更新履歴で \`$KNOWN\` 以降の差分を確認する。" \
+            "2. 該当する API ファイルへ反映する。" \
+            "3. \`README.md\` の更新履歴・最終確認日を更新する。" \
+            "4. \`.github/last-known-update.txt\` を \`$LATEST\` に更新する。" \
+            "" \
+            "> この Issue は GitHub Actions により自動作成されました。")"
+
+          gh issue create \
+            --title "$TITLE" \
+            --label documentation \
+            --body "$BODY"

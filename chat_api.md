@@ -1,3 +1,5 @@
+[← README に戻る](README.md)
+
 # チャット (chat)
 
 ## 会話種別
@@ -142,6 +144,7 @@ GET https://<subdomain>.relationapp.jp/api/v2/<message_box_id>/tickets/<ticket_i
   "item_number": "1",
   "item_name": "商品A",
   "item_url": "https://xxxx.xxxxxxx.xx.xx/xxxxxxxxxxxxxx/",
+  "social_gift_user_type": "注文者",
   "conversations": [
     {
       "r_messe_conversation_id": 1,
@@ -156,6 +159,8 @@ GET https://<subdomain>.relationapp.jp/api/v2/<message_box_id>/tickets/<ticket_i
   ]
 }
 ```
+
+> `social_gift_user_type` はソーシャルギフトのユーザタイプを表します。値は「注文者」「受取人」または `null` のいずれかです。
 
 ---
 

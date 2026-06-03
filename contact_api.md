@@ -1,3 +1,5 @@
+[← README に戻る](README.md)
+
 # コンタクト (customer)
 
 ## 検索
@@ -12,7 +14,7 @@ curl -H 'Authorization: Bearer <ACCESS_TOKEN>' \
 ### エンドポイント
 
 ```
-GET https://<subdomain>.relationapp.jp/api/v2/customer_groups/:customer_group_id/customers/search
+GET https://<subdomain>.relationapp.jp/api/v2/customer_groups/<customer_group_id>/customers/search
 ```
 
 ### URI パラメータ
@@ -132,28 +134,4 @@ DELETE https://<subdomain>.relationapp.jp/api/v2/customer_groups/<customer_group
 
 ## アドレス帳 (customer_group)
 
-### 一覧取得
-
-```bash
-curl -H 'Authorization: Bearer <ACCESS_TOKEN>' \
- https://<subdomain>.relationapp.jp/api/v2/customer_groups
-```
-
-### エンドポイント
-
-```
-GET https://<subdomain>.relationapp.jp/api/v2/customer_groups
-```
-
-### レスポンス
-
-```json
-[
-  {
-    "customer_group_id": 1,
-    "name": "アドレス帳1",
-    "message_box_ids": [1],
-    "last_updated_at": "2024-01-05T13:31:56Z"
-  }
-]
-```
+アドレス帳（customer_group）一覧取得APIの詳細は **[アドレス帳API（customer_group_api.md）](customer_group_api.md)** を参照してください。

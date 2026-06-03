@@ -1,3 +1,5 @@
+[← README に戻る](README.md)
+
 # 受信箱 (message_box)
 
 ## 受信箱一覧取得

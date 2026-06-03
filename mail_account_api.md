@@ -1,3 +1,5 @@
+[← README に戻る](README.md)
+
 # 送信メール設定 (mail_account)
 
 ## 送信メール設定一覧取得

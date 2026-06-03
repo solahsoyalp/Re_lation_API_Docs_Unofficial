@@ -1,3 +1,5 @@
+[← README に戻る](README.md)
+
 # コメント (comment)
 
 ## コメント作成
@@ -55,4 +57,3 @@ POST https://<subdomain>.relationapp.jp/api/v2/<message_box_id>/comments
 |-------------|----------|
 | 201 Created | 成功時に返ります |
 | (レスポンスボディなし) |  |
-

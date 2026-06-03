@@ -1,3 +1,5 @@
+[← README に戻る](README.md)
+
 # 保留理由 (pending_reason)
 
 ## スヌーズから復帰する日時（定義済み）
@@ -69,4 +71,3 @@ GET https://<subdomain>.relationapp.jp/api/v2/<message_box_id>/pending_reasons
 | name            | string  | ○  | 保留理由名                     |
 | is_snoozed      | boolean | ○  | スヌーズするかどうか           |
 | snooze_term     | string  |    | スヌーズから復帰する日時（定義済み） |
-

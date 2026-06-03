@@ -4,6 +4,8 @@
 このリポジトリは、株式会社インゲージが提供する Re:lation API のドキュメントを整理し、参照しやすくしたものです。  
 開発者がスムーズに API を利用できるよう、公式ドキュメントを Markdown 形式でまとめています。
 
+> **最終確認日:** 2026-06-03 （[公式開発ガイド](https://developer.ingage.jp/) の 2026/04/16 更新分まで反映済み）
+
 ## 免責事項
 このリポジトリの内容は非公式であり、株式会社インゲージとは一切関係ありません。  
 Re:lationの公式なAPI仕様や開発ドキュメントについては、以下の公式開発ガイドをご確認ください。
@@ -36,7 +38,8 @@ API 仕様の変更により情報が古くなっている可能性もありま�
    - [テンプレート (template)](#テンプレート-template)
    - [コメント (comment)](#コメント-comment)
    - [添付ファイル](#添付ファイル)
-   - [更新履歴](#更新履歴)
+7. [エンドポイント早見表](#エンドポイント早見表)
+8. [更新履歴](#更新履歴)
 
 ## 認証
 すべてのAPIの利用にはアクセストークンが必要です。Re:lationのシステム設定画面からAPIトークンを発行し、リクエスト時に `Authorization` ヘッダに `Bearer <ACCESS_TOKEN>` をセットしてください。
@@ -128,7 +131,45 @@ https://<subdomain>.relationapp.jp/api/v2/<message_box_id>/
 ### [添付ファイル](attachment_api.md)
 添付ファイルの取得を行います。
 
-# 更新履歴
+## エンドポイント早見表
+
+ベースURL: `https://<subdomain>.relationapp.jp`（ユーザーAPIのみ受信箱IDなし）
+
+| メソッド | パス | 概要 | ドキュメント |
+|--------|------|------|------|
+| GET    | `/api/v2/customer_groups/<customer_group_id>/customers/search` | コンタクト検索 | [contact_api.md](contact_api.md) |
+| POST   | `/api/v2/customer_groups/<customer_group_id>/customers/create` | コンタクト登録 | [contact_api.md](contact_api.md) |
+| GET    | `/api/v2/customer_groups/<customer_group_id>/customers/system_id1/<system_id1>` | コンタクト取得（system_id1） | [contact_api.md](contact_api.md) |
+| DELETE | `/api/v2/customer_groups/<customer_group_id>/customers/system_id1/<system_id1>` | コンタクト削除（system_id1） | [contact_api.md](contact_api.md) |
+| GET    | `/api/v2/customer_groups` | アドレス帳一覧取得 | [customer_group_api.md](customer_group_api.md) |
+| GET    | `/api/v2/customer_groups/<customer_group_id>/badges` | バッジ一覧取得 | [badge_api.md](badge_api.md) |
+| POST   | `/api/v2/<message_box_id>/tickets/search` | チケット検索 | [ticket_api.md](ticket_api.md) |
+| GET    | `/api/v2/<message_box_id>/tickets/<ticket_id>` | チケット取得 | [ticket_api.md](ticket_api.md) |
+| PUT    | `/api/v2/<message_box_id>/tickets/<ticket_id>` | チケット更新 | [ticket_api.md](ticket_api.md) |
+| POST   | `/api/v2/<message_box_id>/records` | 応対メモ作成 | [ticket_api.md](ticket_api.md) |
+| GET    | `/api/v2/<message_box_id>/tickets/<ticket_id>/messages/<message_id>/chatplus` | ChatPlusチャット取得 | [chat_api.md](chat_api.md) |
+| GET    | `/api/v2/<message_box_id>/tickets/<ticket_id>/messages/<message_id>/yahoo` | Yahoo!ショッピングチャット取得 | [chat_api.md](chat_api.md) |
+| GET    | `/api/v2/<message_box_id>/tickets/<ticket_id>/messages/<message_id>/r_messe` | R-Messeチャット取得 | [chat_api.md](chat_api.md) |
+| GET    | `/api/v2/<message_box_id>/tickets/<ticket_id>/messages/<message_id>/line` | LINEチャット取得 | [chat_api.md](chat_api.md) |
+| GET    | `/api/v2/message_boxes` | 受信箱一覧取得 | [message_box_api.md](message_box_api.md) |
+| GET    | `/api/v2/<message_box_id>/pending_reasons` | 保留理由一覧取得 | [pending_reason_api.md](pending_reason_api.md) |
+| GET    | `/api/v2/users` | ユーザー一覧取得 | [user_api.md](user_api.md) |
+| GET    | `/api/v2/<message_box_id>/case_categories` | チケット分類一覧取得 | [case_category_api.md](case_category_api.md) |
+| POST   | `/api/v2/<message_box_id>/case_categories` | チケット分類登録 | [case_category_api.md](case_category_api.md) |
+| PUT    | `/api/v2/<message_box_id>/case_categories/<case_category_id>` | チケット分類更新 | [case_category_api.md](case_category_api.md) |
+| GET    | `/api/v2/<message_box_id>/labels` | ラベル一覧取得 | [label_api.md](label_api.md) |
+| POST   | `/api/v2/<message_box_id>/labels` | ラベル登録 | [label_api.md](label_api.md) |
+| PUT    | `/api/v2/<message_box_id>/labels/<label_id>` | ラベル更新 | [label_api.md](label_api.md) |
+| GET    | `/api/v2/<message_box_id>/mail_accounts` | 送信メール設定一覧取得 | [mail_account_api.md](mail_account_api.md) |
+| POST   | `/api/v2/<message_box_id>/mails` | メール送信 | [mail_api.md](mail_api.md) |
+| POST   | `/api/v2/<message_box_id>/mails/reply` | メール返信 | [mail_api.md](mail_api.md) |
+| POST   | `/api/v2/<message_box_id>/mails/draft` | メール下書き作成 | [mail_api.md](mail_api.md) |
+| GET    | `/api/v2/<message_box_id>/templates` | テンプレート一覧取得 | [template_api.md](template_api.md) |
+| POST   | `/api/v2/<message_box_id>/templates/search` | テンプレート検索 | [template_api.md](template_api.md) |
+| POST   | `/api/v2/<message_box_id>/comments` | コメント作成 | [comment_api.md](comment_api.md) |
+| GET    | `/api/v2/<message_box_id>/messages/attachments/<attachment_id>` | 添付ファイルDL URL発行 | [attachment_api.md](attachment_api.md) |
+
+## 更新履歴
 
 | 日付       | 変更内容 |
 |------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -155,6 +196,8 @@ https://<subdomain>.relationapp.jp/api/v2/<message_box_id>/
 | 2024/06/27 | 応対メモ作成APIのリクエストの `operator` を必須項目から任意項目に変更しました。 |
 | 2024/09/02 | メール下書き作成APIを追加しました。 |
 | 2024/09/12 | コンタクト検索APIを追加しました。 |
+| 2026/04/09 | チケット1件取得APIのレスポンスに、応対メモに紐づく顧客情報（顧客ID・顧客名・メールアドレス配列・電話番号配列）を `record` として追加しました。 |
+| 2026/04/16 | R-Messeチャット取得APIのレスポンスに、ソーシャルギフトのユーザタイプ（`social_gift_user_type`：「注文者」「受取人」または `null`）を追加しました。 |
 
 ---
 ## 利用方法
@@ -163,11 +206,17 @@ https://<subdomain>.relationapp.jp/api/v2/<message_box_id>/
    ```bash
    git clone https://github.com/solahsoyalp/Re_lation_API_Docs_Unofficial.git
    ```
-2. `docs` フォルダ内の各ファイルを参照してください。
+2. リポジトリ直下の各 Markdown ファイル（例: `ticket_api.md`）を参照してください。
 
 ## 今後の予定
 - 仕様変更があった場合のドキュメント更新
-- 
+
+## ライセンス
+本リポジトリのドキュメントは [Creative Commons 表示 4.0 国際 (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/deed.ja) の下で提供されます。詳細は [LICENSE](LICENSE) を参照してください。
+
+## 貢献
+本リポジトリへの貢献方法は [CONTRIBUTING.md](CONTRIBUTING.md) を参照してください。
+
 ## フィードバック
 本リポジトリの内容についてのフィードバックや修正提案を歓迎します。  
 IssueやPull Requestを通じてご連絡ください。  

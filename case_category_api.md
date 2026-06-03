@@ -1,3 +1,5 @@
+[← README に戻る](README.md)
+
 # チケット分類 (case_category)
 
 ## チケット分類一覧取得
@@ -128,4 +130,3 @@ PUT https://<subdomain>.relationapp.jp/api/v2/<message_box_id>/case_categories/<
 ### アーカイブ復活時の注意点
 
 - 親チケット分類がアーカイブされている場合、その分類は復活できません。
-

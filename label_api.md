@@ -1,3 +1,5 @@
+[← README に戻る](README.md)
+
 # ラベル (label)
 
 ## 色 (color)
