@@ -1,0 +1,52 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Re:lation API - 添付ファイル (attachment)",
+    "version": "2026.04.16",
+    "description": "非公式。Re:lation API のメッセージ添付ファイルダウンロードURL発行。発行URLには有効期限があり、期限内にダウンロードを開始する必要がある。最終確認日: 2026-06-03。公式: https://developer.ingage.jp/"
+  },
+  "servers": [
+    {
+      "url": "https://{subdomain}.relationapp.jp/api/v2",
+      "variables": { "subdomain": { "default": "your-subdomain", "description": "ご利用のサブドメイン" } }
+    }
+  ],
+  "security": [ { "bearerAuth": [] } ],
+  "paths": {
+    "/{message_box_id}/messages/attachments/{attachment_id}": {
+      "get": {
+        "summary": "メッセージ添付ファイルダウンロードURL発行",
+        "description": "メッセージに添付されているファイル1件をダウンロードできる URL を発行します。発行された URL に別途 GET アクセスしてファイルをダウンロードしてください。",
+        "operationId": "issueAttachmentUrl",
+        "parameters": [
+          { "name": "message_box_id", "in": "path", "required": true, "description": "受信箱ID（数字）", "schema": { "type": "integer" } },
+          { "name": "attachment_id", "in": "path", "required": true, "description": "メッセージ添付ファイルID（数字）", "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "発行されたダウンロードURL情報",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AttachmentUrl" }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": { "bearerAuth": { "type": "http", "scheme": "bearer", "description": "Authorization: Bearer <ACCESS_TOKEN>" } },
+    "schemas": {
+      "AttachmentUrl": {
+        "type": "object",
+        "required": ["url", "file_name", "expires_in_sec"],
+        "properties": {
+          "url": { "type": "string", "description": "発行された添付ファイルダウンロード用URL (GET アクセスでダウンロード可)" },
+          "file_name": { "type": "string", "description": "添付ファイル名" },
+          "expires_in_sec": { "type": "integer", "description": "ダウンロード可能な有効期間（秒）" }
+        }
+      }
+    }
+  }
+}

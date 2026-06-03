@@ -1,0 +1,221 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Re:lation API - チケット (ticket)",
+    "version": "2026.04.16",
+    "description": "非公式。Re:lation API のチケット(ticket)系。最終確認日: 2026-06-03。公式: https://developer.ingage.jp/"
+  },
+  "servers": [
+    {
+      "url": "https://{subdomain}.relationapp.jp/api/v2",
+      "variables": { "subdomain": { "default": "your-subdomain", "description": "ご利用のサブドメイン" } }
+    }
+  ],
+  "security": [ { "bearerAuth": [] } ],
+  "paths": {
+    "/{message_box_id}/tickets/search": {
+      "post": {
+        "summary": "チケットの検索",
+        "operationId": "searchTickets",
+        "parameters": [ { "$ref": "#/components/parameters/MessageBoxId" } ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "status_cds": { "type": "array", "items": { "$ref": "#/components/schemas/StatusCd" }, "description": "ステータスの配列" },
+                  "color_cds": { "type": "array", "items": { "$ref": "#/components/schemas/ColorCd" }, "description": "色の配列" },
+                  "method_cds": { "type": "array", "items": { "$ref": "#/components/schemas/MethodCd" }, "description": "種別（チャネル）の配列" },
+                  "label_ids": { "type": "array", "items": { "type": "integer" }, "description": "ラベルIDの配列" },
+                  "pending_reason_id": { "type": "integer", "description": "保留理由ID" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "チケットの配列",
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/TicketSummary" } }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/{message_box_id}/tickets/{ticket_id}": {
+      "parameters": [
+        { "$ref": "#/components/parameters/MessageBoxId" },
+        { "name": "ticket_id", "in": "path", "required": true, "description": "チケットID", "schema": { "type": "integer" } }
+      ],
+      "get": {
+        "summary": "チケットの取得",
+        "operationId": "getTicket",
+        "responses": {
+          "200": {
+            "description": "チケット1件",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/TicketDetail" } } }
+          }
+        }
+      },
+      "put": {
+        "summary": "チケットの更新",
+        "operationId": "updateTicket",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "status_cd": { "$ref": "#/components/schemas/StatusCd" },
+                  "pending_reason_id": { "type": "integer", "description": "保留理由ID" },
+                  "snooze_time": { "type": "string", "description": "スヌーズ復帰日時（ISO 8601 形式）" },
+                  "snooze_mention_name": { "type": "string", "description": "スヌーズ復帰時に通知するユーザのメンション名" },
+                  "label_ids": { "type": "array", "items": { "type": "integer" } },
+                  "assignee": { "type": "string", "description": "担当者のメンション名" },
+                  "color_cd": { "$ref": "#/components/schemas/ColorCd" },
+                  "case_category_ids": { "type": "array", "items": { "type": "integer" } }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "更新成功" } }
+      }
+    },
+    "/{message_box_id}/records": {
+      "post": {
+        "summary": "応対メモ作成",
+        "operationId": "createRecord",
+        "parameters": [ { "$ref": "#/components/parameters/MessageBoxId" } ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["subject", "status_cd"],
+                "properties": {
+                  "subject": { "type": "string", "description": "件名" },
+                  "status_cd": { "$ref": "#/components/schemas/StatusCd" },
+                  "operated_at": { "type": "string", "description": "応対日時（ISO 8601 形式）" },
+                  "operator": { "type": "string", "description": "担当者のメンション名（任意）" },
+                  "duration": { "type": "integer", "description": "応対時間（秒）" },
+                  "body": { "type": "string", "description": "応対メモ本文" },
+                  "icon_cd": { "type": "string", "description": "アイコン種別" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "作成された応対メモ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message_id": { "type": "integer", "description": "メッセージID" },
+                    "ticket_id": { "type": "integer", "description": "チケットID" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": { "bearerAuth": { "type": "http", "scheme": "bearer", "description": "Authorization: Bearer <ACCESS_TOKEN>" } },
+    "parameters": {
+      "MessageBoxId": { "name": "message_box_id", "in": "path", "required": true, "description": "受信箱ID（数字）", "schema": { "type": "integer" } }
+    },
+    "schemas": {
+      "StatusCd": { "type": "string", "enum": ["open", "ongoing", "closed", "unwanted", "trash", "spam"], "description": "ステータス (open: 未対応, ongoing: 保留, closed: 対応完了, unwanted: 対応不要, trash: ゴミ箱, spam: 迷惑メール)" },
+      "ColorCd": { "type": "string", "enum": ["red", "orange", "yellow", "blue", "pink"], "description": "色 (red: 赤, orange: オレンジ, yellow: 黄色, blue: 青, pink: ピンク)" },
+      "MethodCd": { "type": "string", "enum": ["mail", "tweet", "twitter_dm", "record", "line", "chatplus", "r_messe", "yahoo", "sms", "call"], "description": "種別（チャネル）" },
+      "ActionCd": { "type": "string", "enum": ["received", "sent", "draft", "requested", "approved", "rejected", "sending", "scheduled", "send_error", "conversation", "end_conversation"], "description": "メッセージの状態" },
+      "CommentType": { "type": "string", "enum": ["comment", "request", "approve", "reject", "pullback", "assign", "snooze", "canceled_snooze"], "description": "コメントの種類" },
+      "TicketSummary": {
+        "type": "object",
+        "properties": {
+          "ticket_id": { "type": "integer" },
+          "assignee": { "type": "string", "nullable": true, "description": "担当者のメンション名" },
+          "status_cd": { "$ref": "#/components/schemas/StatusCd" },
+          "created_at": { "type": "string" },
+          "last_updated_at": { "type": "string" },
+          "title": { "type": "string" },
+          "color_cd": { "$ref": "#/components/schemas/ColorCd" },
+          "case_category_ids": { "type": "array", "items": { "type": "integer" } },
+          "label_ids": { "type": "array", "items": { "type": "integer" } },
+          "pending_reason_id": { "type": "integer", "nullable": true, "description": "保留理由ID" }
+        }
+      },
+      "Comment": {
+        "type": "object",
+        "properties": {
+          "commenter": { "type": "string" },
+          "comment_type": { "$ref": "#/components/schemas/CommentType" },
+          "comment": { "type": "string" },
+          "commented_at": { "type": "string" }
+        }
+      },
+      "Record": {
+        "type": "object",
+        "nullable": true,
+        "description": "応対メモ(method_cd=record)に紐づく顧客情報。紐づかない場合は null。2026/04/09 追加。",
+        "properties": {
+          "customer_id": { "type": "integer", "description": "顧客ID" },
+          "customer_name": { "type": "string", "description": "顧客名" },
+          "customer_emails": { "type": "array", "items": { "type": "string" }, "description": "顧客のメールアドレス配列" },
+          "customer_tels": { "type": "array", "items": { "type": "string" }, "description": "顧客の電話番号配列" }
+        }
+      },
+      "Message": {
+        "type": "object",
+        "properties": {
+          "message_id": { "type": "integer" },
+          "sent_at": { "type": "string" },
+          "title": { "type": "string" },
+          "body": { "type": "string" },
+          "method_cd": { "$ref": "#/components/schemas/MethodCd" },
+          "action_cd": { "$ref": "#/components/schemas/ActionCd" },
+          "reply_to": { "type": "string", "nullable": true, "description": "メールの Reply-To:" },
+          "comments": { "type": "array", "items": { "$ref": "#/components/schemas/Comment" } },
+          "attachments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "attachment_id": { "type": "integer" },
+                "file_name": { "type": "string" }
+              }
+            }
+          },
+          "record": { "$ref": "#/components/schemas/Record" }
+        }
+      },
+      "TicketDetail": {
+        "type": "object",
+        "properties": {
+          "ticket_id": { "type": "integer" },
+          "assignee": { "type": "string", "nullable": true },
+          "status_cd": { "$ref": "#/components/schemas/StatusCd" },
+          "created_at": { "type": "string" },
+          "last_updated_at": { "type": "string" },
+          "title": { "type": "string" },
+          "color_cd": { "$ref": "#/components/schemas/ColorCd" },
+          "pending_reason_id": { "type": "integer", "nullable": true },
+          "messages": { "type": "array", "items": { "$ref": "#/components/schemas/Message" } }
+        }
+      }
+    }
+  }
+}

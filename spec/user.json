@@ -1,0 +1,59 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Re:lation API - ユーザー (user)",
+    "version": "2026.04.16",
+    "description": "非公式。Re:lation API のユーザー(user)系。受信箱IDを含まないエンドポイント。最終確認日: 2026-06-03。公式: https://developer.ingage.jp/"
+  },
+  "servers": [
+    {
+      "url": "https://{subdomain}.relationapp.jp/api/v2",
+      "variables": { "subdomain": { "default": "your-subdomain", "description": "ご利用のサブドメイン" } }
+    }
+  ],
+  "security": [ { "bearerAuth": [] } ],
+  "paths": {
+    "/users": {
+      "get": {
+        "summary": "ユーザー一覧取得",
+        "operationId": "listUsers",
+        "parameters": [
+          { "name": "per_page", "in": "query", "required": false, "description": "1ページに表示する件数（デフォルト30, 最大100）", "schema": { "type": "integer", "default": 30, "maximum": 100 } },
+          { "name": "page", "in": "query", "required": false, "description": "ページ番号（デフォルト1）", "schema": { "type": "integer", "default": 1 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "ユーザーの配列",
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/User" } }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": { "bearerAuth": { "type": "http", "scheme": "bearer", "description": "Authorization: Bearer <ACCESS_TOKEN>" } },
+    "schemas": {
+      "StatusCd": { "type": "string", "enum": ["available", "confirming", "locked", "deleted"], "description": "ユーザ状態 (available: 有効, confirming: 本登録処理中, locked: アカウントロック中, deleted: 削除済み)" },
+      "User": {
+        "type": "object",
+        "required": ["mention_name", "status_cd", "first_name", "last_name", "email", "is_tenant_admin", "is_otp_required"],
+        "properties": {
+          "mention_name": { "type": "string", "description": "メンション名" },
+          "status_cd": { "$ref": "#/components/schemas/StatusCd" },
+          "first_name": { "type": "string", "description": "名" },
+          "last_name": { "type": "string", "description": "姓" },
+          "department_name": { "type": "string", "description": "部署名" },
+          "employee_no": { "type": "string", "description": "社員番号" },
+          "email": { "type": "string", "description": "メールアドレス" },
+          "is_tenant_admin": { "type": "boolean", "description": "テナント管理者かどうか" },
+          "is_otp_required": { "type": "boolean", "description": "多要素認証が有効かどうか" },
+          "last_page_loaded_at": { "type": "string", "description": "最終アクセス日時（ISO 8601 形式）" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Re:lation API - メール (mail)",
+    "version": "2026.04.16",
+    "description": "非公式。Re:lation API のメール(mail)送信・返信・下書き作成。本文は HTML 形式のみ（TEXT 形式は未対応, is_html=false でもプレーンテキストとして扱われる点に注意）。最終確認日: 2026-06-03。公式: https://developer.ingage.jp/"
+  },
+  "servers": [
+    {
+      "url": "https://{subdomain}.relationapp.jp/api/v2",
+      "variables": { "subdomain": { "default": "your-subdomain", "description": "ご利用のサブドメイン" } }
+    }
+  ],
+  "security": [ { "bearerAuth": [] } ],
+  "paths": {
+    "/{message_box_id}/mails": {
+      "post": {
+        "summary": "メール送信",
+        "operationId": "sendMail",
+        "parameters": [ { "$ref": "#/components/parameters/MessageBoxId" } ],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MailSend" } } }
+        },
+        "responses": {
+          "200": { "description": "送信結果", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MailResult" } } } }
+        }
+      }
+    },
+    "/{message_box_id}/mails/reply": {
+      "post": {
+        "summary": "メール返信",
+        "operationId": "replyMail",
+        "parameters": [ { "$ref": "#/components/parameters/MessageBoxId" } ],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MailReply" } } }
+        },
+        "responses": {
+          "200": { "description": "返信結果", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MailResult" } } } }
+        }
+      }
+    },
+    "/{message_box_id}/mails/draft": {
+      "post": {
+        "summary": "メール下書き作成",
+        "operationId": "draftMail",
+        "parameters": [ { "$ref": "#/components/parameters/MessageBoxId" } ],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MailReply" } } }
+        },
+        "responses": {
+          "200": { "description": "下書き作成結果", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MailResult" } } } }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": { "bearerAuth": { "type": "http", "scheme": "bearer", "description": "Authorization: Bearer <ACCESS_TOKEN>" } },
+    "parameters": {
+      "MessageBoxId": { "name": "message_box_id", "in": "path", "required": true, "description": "受信箱ID（数字）", "schema": { "type": "integer" } }
+    },
+    "schemas": {
+      "MailSend": {
+        "type": "object",
+        "required": ["status_cd", "mail_account_id", "to", "subject", "body", "is_html"],
+        "properties": {
+          "status_cd": { "type": "string", "description": "ステータス" },
+          "pending_reason_id": { "type": "integer", "description": "保留理由ID（任意）" },
+          "mail_account_id": { "type": "integer", "description": "メールアカウントID" },
+          "to": { "type": "string", "description": "メールの To" },
+          "cc": { "type": "string", "description": "メールの Cc" },
+          "bcc": { "type": "string", "description": "メールの Bcc" },
+          "subject": { "type": "string", "maxLength": 200, "description": "件名（最大200文字）" },
+          "body": { "type": "string", "description": "本文" },
+          "is_html": { "type": "boolean", "description": "HTML かどうか" }
+        }
+      },
+      "MailReply": {
+        "type": "object",
+        "required": ["message_id", "status_cd", "mail_account_id", "to", "subject", "body", "is_html"],
+        "properties": {
+          "message_id": { "type": "integer", "description": "返信・下書き対象のメッセージID" },
+          "status_cd": { "type": "string", "description": "ステータス" },
+          "pending_reason_id": { "type": "integer", "description": "保留理由ID（任意）" },
+          "mail_account_id": { "type": "integer", "description": "メールアカウントID" },
+          "to": { "type": "string", "description": "メールの To" },
+          "cc": { "type": "string", "description": "メールの Cc" },
+          "bcc": { "type": "string", "description": "メールの Bcc" },
+          "subject": { "type": "string", "maxLength": 200, "description": "件名（最大200文字）" },
+          "body": { "type": "string", "description": "本文" },
+          "is_html": { "type": "boolean", "description": "HTML かどうか" }
+        }
+      },
+      "MailResult": {
+        "type": "object",
+        "required": ["message_id", "ticket_id"],
+        "properties": {
+          "message_id": { "type": "integer", "description": "メッセージID" },
+          "ticket_id": { "type": "integer", "description": "チケットID" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Re:lation API - テンプレート (template)",
+    "version": "2026.04.16",
+    "description": "非公式。Re:lation API のテンプレート(template)系。最終確認日: 2026-06-03。公式: https://developer.ingage.jp/"
+  },
+  "servers": [
+    {
+      "url": "https://{subdomain}.relationapp.jp/api/v2",
+      "variables": { "subdomain": { "default": "your-subdomain", "description": "ご利用のサブドメイン" } }
+    }
+  ],
+  "security": [ { "bearerAuth": [] } ],
+  "paths": {
+    "/{message_box_id}/templates": {
+      "get": {
+        "summary": "テンプレート一覧取得",
+        "operationId": "listTemplates",
+        "parameters": [
+          { "$ref": "#/components/parameters/MessageBoxId" },
+          { "name": "per_page", "in": "query", "required": false, "description": "1ページに表示する件数（デフォルト10, 最大30）", "schema": { "type": "integer", "default": 10, "maximum": 30 } },
+          { "name": "page", "in": "query", "required": false, "description": "ページ番号（デフォルト1）", "schema": { "type": "integer", "default": 1 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "テンプレートの配列",
+            "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Template" } } } }
+          }
+        }
+      }
+    },
+    "/{message_box_id}/templates/search": {
+      "post": {
+        "summary": "テンプレート検索",
+        "operationId": "searchTemplates",
+        "parameters": [ { "$ref": "#/components/parameters/MessageBoxId" } ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "template_category_name": { "type": "string", "description": "テンプレートカテゴリ名" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "テンプレートの配列",
+            "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Template" } } } }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": { "bearerAuth": { "type": "http", "scheme": "bearer", "description": "Authorization: Bearer <ACCESS_TOKEN>" } },
+    "parameters": {
+      "MessageBoxId": { "name": "message_box_id", "in": "path", "required": true, "description": "受信箱ID（数字）", "schema": { "type": "integer" } }
+    },
+    "schemas": {
+      "Template": {
+        "type": "object",
+        "required": ["template_id", "template_category_name", "template_name", "from", "to", "cc", "bcc", "title", "html_body", "text_body", "case_category_ids", "label_ids"],
+        "properties": {
+          "template_id": { "type": "integer", "description": "テンプレートID" },
+          "template_category_name": { "type": "string", "description": "テンプレートカテゴリ名" },
+          "template_name": { "type": "string", "description": "テンプレート名" },
+          "from": { "type": "string", "description": "メールの From" },
+          "to": { "type": "string", "description": "メールの To" },
+          "cc": { "type": "string", "description": "メールの Cc" },
+          "bcc": { "type": "string", "description": "メールの Bcc" },
+          "title": { "type": "string", "description": "件名" },
+          "html_body": { "type": "string", "description": "HTML形式の本文" },
+          "text_body": { "type": "string", "description": "TEXT形式の本文" },
+          "case_category_ids": { "type": "array", "items": { "type": "integer" }, "description": "チケット分類IDの配列" },
+          "label_ids": { "type": "array", "items": { "type": "integer" }, "description": "ラベルIDの配列" },
+          "questionnaire_name": { "type": "string", "description": "アンケートメール名" }
+        }
+      }
+    }
+  }
+}

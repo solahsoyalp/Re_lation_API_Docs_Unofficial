@@ -1,0 +1,48 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Re:lation API - コメント (comment)",
+    "version": "2026.04.16",
+    "description": "非公式。Re:lation API のコメント(comment)作成。最終確認日: 2026-06-03。公式: https://developer.ingage.jp/"
+  },
+  "servers": [
+    {
+      "url": "https://{subdomain}.relationapp.jp/api/v2",
+      "variables": { "subdomain": { "default": "your-subdomain", "description": "ご利用のサブドメイン" } }
+    }
+  ],
+  "security": [ { "bearerAuth": [] } ],
+  "paths": {
+    "/{message_box_id}/comments": {
+      "post": {
+        "summary": "コメント作成",
+        "description": "メッセージに対してコメントを作成します。",
+        "operationId": "createComment",
+        "parameters": [
+          { "name": "message_box_id", "in": "path", "required": true, "description": "受信箱ID（数字）", "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["message_id", "comment"],
+                "properties": {
+                  "message_id": { "type": "integer", "description": "メッセージID" },
+                  "comment": { "type": "string", "maxLength": 1000, "description": "コメント内容（最大文字数: 1000）" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "作成成功（レスポンスボディなし）" }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": { "bearerAuth": { "type": "http", "scheme": "bearer", "description": "Authorization: Bearer <ACCESS_TOKEN>" } }
+  }
+}

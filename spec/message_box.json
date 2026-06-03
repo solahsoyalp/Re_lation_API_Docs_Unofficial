@@ -1,0 +1,49 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Re:lation API - 受信箱 (message_box)",
+    "version": "2026.04.16",
+    "description": "非公式。Re:lation API の受信箱(message_box)系。最終確認日: 2026-06-03。公式: https://developer.ingage.jp/"
+  },
+  "servers": [
+    {
+      "url": "https://{subdomain}.relationapp.jp/api/v2",
+      "variables": { "subdomain": { "default": "your-subdomain", "description": "ご利用のサブドメイン" } }
+    }
+  ],
+  "security": [ { "bearerAuth": [] } ],
+  "paths": {
+    "/message_boxes": {
+      "get": {
+        "summary": "受信箱一覧取得",
+        "operationId": "listMessageBoxes",
+        "responses": {
+          "200": {
+            "description": "受信箱の配列",
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/MessageBox" } }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": { "bearerAuth": { "type": "http", "scheme": "bearer", "description": "Authorization: Bearer <ACCESS_TOKEN>" } },
+    "schemas": {
+      "MessageBox": {
+        "type": "object",
+        "required": ["message_box_id", "name", "color", "last_updated_at", "customer_group_id"],
+        "properties": {
+          "message_box_id": { "type": "integer", "description": "受信箱ID" },
+          "name": { "type": "string", "description": "受信箱名" },
+          "color": { "type": "string", "enum": ["red", "orange", "green", "blue", "purple", "brown"], "description": "受信箱の色" },
+          "last_updated_at": { "type": "string", "description": "更新日時（ISO 8601 形式）" },
+          "customer_group_id": { "type": "integer", "description": "アドレス帳ID" }
+        }
+      }
+    }
+  }
+}

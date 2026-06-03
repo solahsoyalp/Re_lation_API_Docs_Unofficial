@@ -1,0 +1,52 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Re:lation API - 送信メール設定 (mail_account)",
+    "version": "2026.04.16",
+    "description": "非公式。Re:lation API の送信メール設定(mail_account)系。最終確認日: 2026-06-03。公式: https://developer.ingage.jp/"
+  },
+  "servers": [
+    {
+      "url": "https://{subdomain}.relationapp.jp/api/v2",
+      "variables": { "subdomain": { "default": "your-subdomain", "description": "ご利用のサブドメイン" } }
+    }
+  ],
+  "security": [ { "bearerAuth": [] } ],
+  "paths": {
+    "/{message_box_id}/mail_accounts": {
+      "get": {
+        "summary": "送信メール設定一覧取得",
+        "operationId": "listMailAccounts",
+        "parameters": [
+          { "name": "message_box_id", "in": "path", "required": true, "description": "受信箱ID（数字）", "schema": { "type": "integer" } },
+          { "name": "per_page", "in": "query", "required": false, "description": "1ページに表示する件数（デフォルト30, 最大100）", "schema": { "type": "integer", "default": 30, "maximum": 100 } },
+          { "name": "page", "in": "query", "required": false, "description": "ページ番号（デフォルト1）", "schema": { "type": "integer", "default": 1 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "送信メール設定の配列",
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/MailAccount" } }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": { "bearerAuth": { "type": "http", "scheme": "bearer", "description": "Authorization: Bearer <ACCESS_TOKEN>" } },
+    "schemas": {
+      "MailAccount": {
+        "type": "object",
+        "required": ["mail_account_id", "name", "email"],
+        "properties": {
+          "mail_account_id": { "type": "integer", "description": "メールアカウントID" },
+          "name": { "type": "string", "description": "メールアカウント名" },
+          "email": { "type": "string", "description": "メールアカウントEmail" }
+        }
+      }
+    }
+  }
+}

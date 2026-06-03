@@ -1,0 +1,114 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Re:lation API - チケット分類 (case_category)",
+    "version": "2026.04.16",
+    "description": "非公式。Re:lation API のチケット分類(case_category)系。最終確認日: 2026-06-03。公式: https://developer.ingage.jp/"
+  },
+  "servers": [
+    {
+      "url": "https://{subdomain}.relationapp.jp/api/v2",
+      "variables": { "subdomain": { "default": "your-subdomain", "description": "ご利用のサブドメイン" } }
+    }
+  ],
+  "security": [ { "bearerAuth": [] } ],
+  "paths": {
+    "/{message_box_id}/case_categories": {
+      "parameters": [ { "$ref": "#/components/parameters/MessageBoxId" } ],
+      "get": {
+        "summary": "チケット分類一覧取得",
+        "operationId": "listCaseCategories",
+        "parameters": [
+          { "name": "per_page", "in": "query", "required": false, "description": "1ページに表示する件数（デフォルト30, 最大100）", "schema": { "type": "integer", "default": 30, "maximum": 100 } },
+          { "name": "page", "in": "query", "required": false, "description": "ページ番号（デフォルト1）", "schema": { "type": "integer", "default": 1 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "チケット分類の配列",
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/CaseCategory" } }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "チケット分類登録",
+        "operationId": "createCaseCategory",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name"],
+                "properties": {
+                  "name": { "type": "string", "description": "チケット分類名" },
+                  "parent_id": { "type": "integer", "description": "親チケット分類ID" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "作成されたチケット分類",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": { "case_category_id": { "type": "integer" } }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/{message_box_id}/case_categories/{case_category_id}": {
+      "put": {
+        "summary": "チケット分類更新",
+        "operationId": "updateCaseCategory",
+        "parameters": [
+          { "$ref": "#/components/parameters/MessageBoxId" },
+          { "name": "case_category_id", "in": "path", "required": true, "description": "チケット分類ID", "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": { "type": "string", "description": "チケット分類名" },
+                  "parent_id": { "type": "integer", "description": "親チケット分類ID" },
+                  "archived": { "type": "boolean", "description": "アーカイブするかどうか。子・孫分類も連動してアーカイブされる。親がアーカイブ中の分類は復活できない。" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "204": { "description": "更新成功（レスポンスボディなし）" } }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": { "bearerAuth": { "type": "http", "scheme": "bearer", "description": "Authorization: Bearer <ACCESS_TOKEN>" } },
+    "parameters": {
+      "MessageBoxId": { "name": "message_box_id", "in": "path", "required": true, "description": "受信箱ID（数字）", "schema": { "type": "integer" } }
+    },
+    "schemas": {
+      "CaseCategory": {
+        "type": "object",
+        "required": ["case_category_id", "name"],
+        "properties": {
+          "case_category_id": { "type": "integer", "description": "チケット分類ID" },
+          "name": { "type": "string", "description": "チケット分類名 (`親 > 子 > 孫` の形式)" },
+          "parent_id": { "type": "integer", "nullable": true, "description": "親チケット分類ID" },
+          "archived": { "type": "boolean", "description": "アーカイブされているかどうか" }
+        }
+      }
+    }
+  }
+}

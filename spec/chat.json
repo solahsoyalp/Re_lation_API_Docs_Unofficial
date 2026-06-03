@@ -1,0 +1,159 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Re:lation API - チャット (chat)",
+    "version": "2026.04.16",
+    "description": "非公式。Re:lation API のチャット(chat)取得系（ChatPlus/Yahoo!/R-Messe/LINE）。最終確認日: 2026-06-03。公式: https://developer.ingage.jp/"
+  },
+  "servers": [
+    {
+      "url": "https://{subdomain}.relationapp.jp/api/v2",
+      "variables": { "subdomain": { "default": "your-subdomain", "description": "ご利用のサブドメイン" } }
+    }
+  ],
+  "security": [ { "bearerAuth": [] } ],
+  "paths": {
+    "/{message_box_id}/tickets/{ticket_id}/messages/{message_id}/chatplus": {
+      "get": {
+        "summary": "ChatPlusチャット取得",
+        "operationId": "getChatPlus",
+        "parameters": [ { "$ref": "#/components/parameters/ChatPath" }, { "$ref": "#/components/parameters/TicketId" }, { "$ref": "#/components/parameters/MessageId" } ],
+        "responses": {
+          "200": {
+            "description": "ChatPlusチャット",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "account": { "type": "string" },
+                    "account_key": { "type": "string" },
+                    "email": { "type": "string" },
+                    "company_name": { "type": "string" },
+                    "site": { "type": "string" },
+                    "conversations": { "type": "array", "items": { "$ref": "#/components/schemas/Conversation" } }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/{message_box_id}/tickets/{ticket_id}/messages/{message_id}/yahoo": {
+      "get": {
+        "summary": "Yahoo!ショッピングチャット取得",
+        "operationId": "getYahoo",
+        "parameters": [ { "$ref": "#/components/parameters/ChatPath" }, { "$ref": "#/components/parameters/TicketId" }, { "$ref": "#/components/parameters/MessageId" } ],
+        "responses": {
+          "200": {
+            "description": "Yahoo!ショッピングチャット",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "account": { "type": "string" },
+                    "store_account": { "type": "string" },
+                    "email": { "type": "string" },
+                    "inquiry_status": { "type": "string" },
+                    "inquiry_kind": { "type": "string" },
+                    "inquiry_category": { "type": "string" },
+                    "order_id": { "type": "string" },
+                    "order_url": { "type": "string" },
+                    "item_number": { "type": "string" },
+                    "item_url": { "type": "string" },
+                    "conversations": { "type": "array", "items": { "$ref": "#/components/schemas/Conversation" } }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/{message_box_id}/tickets/{ticket_id}/messages/{message_id}/r_messe": {
+      "get": {
+        "summary": "R-Messeチャット取得",
+        "operationId": "getRMesse",
+        "parameters": [ { "$ref": "#/components/parameters/ChatPath" }, { "$ref": "#/components/parameters/TicketId" }, { "$ref": "#/components/parameters/MessageId" } ],
+        "responses": {
+          "200": {
+            "description": "R-Messeチャット",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "account": { "type": "string" },
+                    "email": { "type": "string" },
+                    "inquiry_status": { "type": "string" },
+                    "inquiry_category": { "type": "string" },
+                    "inquiry_type": { "type": "string" },
+                    "inquiry_number": { "type": "string" },
+                    "inquiry_url": { "type": "string" },
+                    "order_number": { "type": "string" },
+                    "item_number": { "type": "string" },
+                    "item_name": { "type": "string" },
+                    "item_url": { "type": "string" },
+                    "social_gift_user_type": { "type": "string", "nullable": true, "enum": ["注文者", "受取人", null], "description": "ソーシャルギフトのユーザタイプ。2026/04/16 追加。" },
+                    "conversations": { "type": "array", "items": { "$ref": "#/components/schemas/Conversation" } }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/{message_box_id}/tickets/{ticket_id}/messages/{message_id}/line": {
+      "get": {
+        "summary": "LINEチャット取得",
+        "operationId": "getLine",
+        "parameters": [ { "$ref": "#/components/parameters/ChatPath" }, { "$ref": "#/components/parameters/TicketId" }, { "$ref": "#/components/parameters/MessageId" } ],
+        "responses": {
+          "200": {
+            "description": "LINEチャット",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "account": { "type": "string" },
+                    "channel_id": { "type": "string" },
+                    "group_name": { "type": "string" },
+                    "conversations": { "type": "array", "items": { "$ref": "#/components/schemas/Conversation" } }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": { "bearerAuth": { "type": "http", "scheme": "bearer", "description": "Authorization: Bearer <ACCESS_TOKEN>" } },
+    "parameters": {
+      "ChatPath": { "name": "message_box_id", "in": "path", "required": true, "description": "受信箱ID（数字）", "schema": { "type": "integer" } },
+      "TicketId": { "name": "ticket_id", "in": "path", "required": true, "description": "チケットID", "schema": { "type": "integer" } },
+      "MessageId": { "name": "message_id", "in": "path", "required": true, "description": "メッセージID", "schema": { "type": "integer" } }
+    },
+    "schemas": {
+      "ConversationType": { "type": "string", "enum": ["text", "file", "image", "video", "audio", "location", "sticker", "chatplus_textform", "chatplus_carousel", "chatplus_chatbot", "chatplus_imagemap"], "description": "会話種別（チャネルにより日本語表記の場合あり）" },
+      "Conversation": {
+        "type": "object",
+        "properties": {
+          "action_cd": { "type": "string", "description": "メッセージの状態" },
+          "speaker_name": { "type": "string" },
+          "sent_by": { "type": "string", "nullable": true },
+          "auto_send": { "type": "boolean", "description": "自動送信かどうか（ChatPlus/LINE）" },
+          "sent_at": { "type": "string" },
+          "conversation_type": { "type": "string", "description": "会話種別" },
+          "note": { "type": "string", "description": "発言内容" },
+          "file_name": { "type": "string", "nullable": true }
+        }
+      }
+    }
+  }
+}

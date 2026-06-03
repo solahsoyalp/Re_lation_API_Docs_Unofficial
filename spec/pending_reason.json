@@ -1,0 +1,56 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Re:lation API - 保留理由 (pending_reason)",
+    "version": "2026.04.16",
+    "description": "非公式。Re:lation API の保留理由(pending_reason)系。最終確認日: 2026-06-03。公式: https://developer.ingage.jp/"
+  },
+  "servers": [
+    {
+      "url": "https://{subdomain}.relationapp.jp/api/v2",
+      "variables": { "subdomain": { "default": "your-subdomain", "description": "ご利用のサブドメイン" } }
+    }
+  ],
+  "security": [ { "bearerAuth": [] } ],
+  "paths": {
+    "/{message_box_id}/pending_reasons": {
+      "get": {
+        "summary": "保留理由一覧取得",
+        "operationId": "listPendingReasons",
+        "parameters": [
+          { "name": "message_box_id", "in": "path", "required": true, "description": "受信箱ID（数字）", "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "保留理由の配列",
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/PendingReason" } }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": { "bearerAuth": { "type": "http", "scheme": "bearer", "description": "Authorization: Bearer <ACCESS_TOKEN>" } },
+    "schemas": {
+      "SnoozeTerm": {
+        "type": "string",
+        "enum": ["no_term", "today", "tomorrow", "weekend", "next_monday", "next_week", "next_month", "after_month"],
+        "description": "スヌーズから復帰する日時（定義済み）。no_term: 設定なし, today: 今日の17時, tomorrow: 明日の8時, weekend: 今週末の8時, next_monday: 来週月曜の8時, next_week: 1週間後の8時, next_month: 来月1日の8時, after_month: 1ヶ月後の8時"
+      },
+      "PendingReason": {
+        "type": "object",
+        "required": ["pending_reason_id", "name", "is_snoozed"],
+        "properties": {
+          "pending_reason_id": { "type": "integer", "description": "保留理由ID" },
+          "name": { "type": "string", "description": "保留理由名" },
+          "is_snoozed": { "type": "boolean", "description": "スヌーズするかどうか" },
+          "snooze_term": { "$ref": "#/components/schemas/SnoozeTerm" }
+        }
+      }
+    }
+  }
+}

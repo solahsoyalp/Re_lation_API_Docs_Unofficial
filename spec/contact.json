@@ -1,0 +1,155 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Re:lation API - コンタクト (customer)",
+    "version": "2026.04.16",
+    "description": "非公式。株式会社インゲージの Re:lation API のうちコンタクト(customer)系。最終確認日: 2026-06-03。公式: https://developer.ingage.jp/"
+  },
+  "servers": [
+    {
+      "url": "https://{subdomain}.relationapp.jp/api/v2",
+      "variables": {
+        "subdomain": { "default": "your-subdomain", "description": "ご利用のサブドメイン" }
+      }
+    }
+  ],
+  "security": [ { "bearerAuth": [] } ],
+  "paths": {
+    "/customer_groups/{customer_group_id}/customers/search": {
+      "get": {
+        "summary": "コンタクト検索",
+        "operationId": "searchContacts",
+        "parameters": [
+          { "$ref": "#/components/parameters/CustomerGroupId" },
+          { "name": "customer_ids", "in": "query", "required": false, "description": "顧客IDの配列", "schema": { "type": "array", "items": { "type": "integer" } }, "style": "form", "explode": true },
+          { "name": "gender_cds", "in": "query", "required": false, "description": "性別コードの配列 (1: 男性, 2: 女性, 9: 不明)", "schema": { "type": "array", "items": { "type": "integer", "enum": [1, 2, 9] } }, "style": "form", "explode": true },
+          { "name": "system_id1s", "in": "query", "required": false, "description": "顧客コードの配列", "schema": { "type": "array", "items": { "type": "string" } }, "style": "form", "explode": true },
+          { "name": "default_assignees", "in": "query", "required": false, "description": "担当者のメンション名の配列", "schema": { "type": "array", "items": { "type": "string" } }, "style": "form", "explode": true },
+          { "name": "emails", "in": "query", "required": false, "description": "メールアドレスの配列（部分一致検索対応）", "schema": { "type": "array", "items": { "type": "string" } }, "style": "form", "explode": true },
+          { "name": "tels", "in": "query", "required": false, "description": "電話番号の配列（部分一致検索対応）", "schema": { "type": "array", "items": { "type": "string" } }, "style": "form", "explode": true },
+          { "name": "badge_ids", "in": "query", "required": false, "description": "バッジIDの配列", "schema": { "type": "array", "items": { "type": "integer" } }, "style": "form", "explode": true },
+          { "name": "per_page", "in": "query", "required": false, "description": "ページごとの件数 (1-50)", "schema": { "type": "integer", "minimum": 1, "maximum": 50 } },
+          { "name": "page", "in": "query", "required": false, "description": "ページ番号 (1以上)", "schema": { "type": "integer", "minimum": 1 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "コンタクトの配列",
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/CustomerSearchResult" } }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/customer_groups/{customer_group_id}/customers/create": {
+      "post": {
+        "summary": "コンタクト登録",
+        "operationId": "createContact",
+        "parameters": [ { "$ref": "#/components/parameters/CustomerGroupId" } ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/CustomerCreate" } }
+          }
+        },
+        "responses": { "200": { "description": "登録成功" } }
+      }
+    },
+    "/customer_groups/{customer_group_id}/customers/system_id1/{system_id1}": {
+      "parameters": [
+        { "$ref": "#/components/parameters/CustomerGroupId" },
+        { "name": "system_id1", "in": "path", "required": true, "description": "顧客コード", "schema": { "type": "string" } }
+      ],
+      "get": {
+        "summary": "コンタクト取得 (system_id1 をキーに)",
+        "operationId": "getContactBySystemId1",
+        "responses": {
+          "200": {
+            "description": "コンタクト",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Customer" } } }
+          },
+          "404": { "description": "リソースが存在しない" }
+        }
+      },
+      "delete": {
+        "summary": "コンタクト削除 (system_id1 をキーに)",
+        "operationId": "deleteContactBySystemId1",
+        "responses": {
+          "200": { "description": "削除成功" },
+          "404": { "description": "リソースが存在しない" }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": { "type": "http", "scheme": "bearer", "description": "Authorization: Bearer <ACCESS_TOKEN>" }
+    },
+    "parameters": {
+      "CustomerGroupId": {
+        "name": "customer_group_id", "in": "path", "required": true, "description": "アドレス帳ID（数字）", "schema": { "type": "integer" }
+      }
+    },
+    "schemas": {
+      "EmailEntry": {
+        "type": "object",
+        "properties": { "email": { "type": "string" } }
+      },
+      "TelEntry": {
+        "type": "object",
+        "properties": { "tel": { "type": "string" } }
+      },
+      "CustomerSearchResult": {
+        "type": "object",
+        "required": ["customer_id", "name", "last_updated_at"],
+        "properties": {
+          "customer_id": { "type": "integer", "description": "顧客ID" },
+          "name": { "type": "string", "description": "顧客名" },
+          "gender_cd": { "type": "integer", "enum": [1, 2, 9], "description": "性別コード (1: 男性, 2: 女性, 9: 不明)" },
+          "system_id1": { "type": "string", "description": "顧客コード" },
+          "default_assignee_id": { "type": "integer", "description": "担当者ID" },
+          "emails": { "type": "array", "items": { "type": "string" }, "description": "メールアドレスの配列" },
+          "tels": { "type": "array", "items": { "type": "string" }, "description": "電話番号の配列" },
+          "badge_ids": { "type": "array", "items": { "type": "integer" }, "description": "バッジIDの配列" },
+          "last_updated_at": { "type": "string", "description": "更新日時（ISO 8601 形式）" }
+        }
+      },
+      "Customer": {
+        "type": "object",
+        "properties": {
+          "customer_id": { "type": "integer", "description": "顧客ID" },
+          "last_name": { "type": "string", "description": "姓" },
+          "first_name": { "type": "string", "description": "名" },
+          "company_name": { "type": "string", "description": "会社名" },
+          "gender_cd": { "type": "integer", "enum": [1, 2, 9], "description": "性別コード" },
+          "url": { "type": "string", "description": "URL" },
+          "system_id1": { "type": "string", "description": "顧客コード" },
+          "emails": { "type": "array", "items": { "$ref": "#/components/schemas/EmailEntry" } },
+          "badge_ids": { "type": "array", "items": { "type": "integer" } }
+        }
+      },
+      "CustomerCreate": {
+        "type": "object",
+        "properties": {
+          "last_name": { "type": "string", "description": "姓" },
+          "first_name": { "type": "string", "description": "名" },
+          "last_name_kana": { "type": "string", "description": "姓（カナ）" },
+          "first_name_kana": { "type": "string", "description": "名（カナ）" },
+          "company_name": { "type": "string", "description": "会社名" },
+          "title": { "type": "string", "description": "役職" },
+          "url": { "type": "string", "description": "URL" },
+          "gender_cd": { "type": "integer", "enum": [1, 2, 9], "description": "性別コード (1: 男性, 2: 女性, 9: 不明)" },
+          "default_assignee": { "type": "string", "description": "担当者のメンション名" },
+          "emails": { "type": "array", "items": { "$ref": "#/components/schemas/EmailEntry" } },
+          "archived_emails": { "type": "array", "items": { "$ref": "#/components/schemas/EmailEntry" }, "description": "アーカイブメールアドレス" },
+          "tels": { "type": "array", "items": { "$ref": "#/components/schemas/TelEntry" } },
+          "archived_tels": { "type": "array", "items": { "$ref": "#/components/schemas/TelEntry" }, "description": "アーカイブ電話番号" },
+          "badge_ids": { "type": "array", "items": { "type": "integer" } },
+          "system_id1": { "type": "string", "description": "顧客コード" }
+        }
+      }
+    }
+  }
+}

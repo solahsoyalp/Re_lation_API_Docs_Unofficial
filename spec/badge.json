@@ -1,0 +1,51 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Re:lation API - バッジ (badge)",
+    "version": "2026.04.16",
+    "description": "非公式。Re:lation API のバッジ(badge)系。最終確認日: 2026-06-03。公式: https://developer.ingage.jp/"
+  },
+  "servers": [
+    {
+      "url": "https://{subdomain}.relationapp.jp/api/v2",
+      "variables": { "subdomain": { "default": "your-subdomain", "description": "ご利用のサブドメイン" } }
+    }
+  ],
+  "security": [ { "bearerAuth": [] } ],
+  "paths": {
+    "/customer_groups/{customer_group_id}/badges": {
+      "get": {
+        "summary": "バッジ一覧取得",
+        "operationId": "listBadges",
+        "parameters": [
+          { "name": "customer_group_id", "in": "path", "required": true, "description": "アドレス帳ID（数字）", "schema": { "type": "integer" } },
+          { "name": "per_page", "in": "query", "required": false, "description": "1ページに表示する件数（デフォルト30, 最大100）", "schema": { "type": "integer", "default": 30, "maximum": 100 } },
+          { "name": "page", "in": "query", "required": false, "description": "ページ番号（デフォルト1）", "schema": { "type": "integer", "default": 1 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "バッジの配列",
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Badge" } }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": { "bearerAuth": { "type": "http", "scheme": "bearer", "description": "Authorization: Bearer <ACCESS_TOKEN>" } },
+    "schemas": {
+      "Badge": {
+        "type": "object",
+        "required": ["badge_id", "name"],
+        "properties": {
+          "badge_id": { "type": "integer", "description": "バッジID" },
+          "name": { "type": "string", "description": "バッジ名" }
+        }
+      }
+    }
+  }
+}

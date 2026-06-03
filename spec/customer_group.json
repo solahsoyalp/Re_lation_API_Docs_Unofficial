@@ -1,0 +1,48 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Re:lation API - アドレス帳 (customer_group)",
+    "version": "2026.04.16",
+    "description": "非公式。Re:lation API のアドレス帳(customer_group)系。最終確認日: 2026-06-03。公式: https://developer.ingage.jp/"
+  },
+  "servers": [
+    {
+      "url": "https://{subdomain}.relationapp.jp/api/v2",
+      "variables": { "subdomain": { "default": "your-subdomain", "description": "ご利用のサブドメイン" } }
+    }
+  ],
+  "security": [ { "bearerAuth": [] } ],
+  "paths": {
+    "/customer_groups": {
+      "get": {
+        "summary": "アドレス帳一覧取得",
+        "operationId": "listCustomerGroups",
+        "responses": {
+          "200": {
+            "description": "アドレス帳の配列",
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/CustomerGroup" } }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": { "bearerAuth": { "type": "http", "scheme": "bearer", "description": "Authorization: Bearer <ACCESS_TOKEN>" } },
+    "schemas": {
+      "CustomerGroup": {
+        "type": "object",
+        "required": ["customer_group_id", "name", "message_box_ids", "last_updated_at"],
+        "properties": {
+          "customer_group_id": { "type": "integer", "description": "アドレス帳ID" },
+          "name": { "type": "string", "description": "アドレス帳名" },
+          "message_box_ids": { "type": "array", "items": { "type": "integer" }, "description": "紐づいている受信箱IDの配列" },
+          "last_updated_at": { "type": "string", "description": "更新日時（ISO 8601 形式）" }
+        }
+      }
+    }
+  }
+}
